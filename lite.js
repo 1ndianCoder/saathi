@@ -81,9 +81,12 @@
   window.liteReady = function (api) { // api: go, play, hush, state from the main script
     var box = $('phrases'), i;
     PHRASES.forEach(function (p) {
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'phrase';
-      b.innerHTML = '<b></b><span></span>'; b.firstChild.textContent = p[0]; b.lastChild.textContent = p[1];
-      b.onclick = function () { api.hush(); api.play({ t: p[1], l: 'en' }); };
+      var b = document.createElement('div'); b.className = 'phrase';
+      [['hi', p[0]], ['en', p[1]]].forEach(function (x) { // each language is its own button
+        var k = document.createElement('button'); k.type = 'button'; k.lang = x[0]; k.textContent = '🔊 ' + x[1];
+        k.onclick = function () { api.hush(); api.play({ t: x[1], l: x[0] }); };
+        b.appendChild(k);
+      });
       box.appendChild(b);
     });
     $('t-msg').hidden = false;

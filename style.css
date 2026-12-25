@@ -131,3 +131,4 @@ table{font-size:1rem}td{padding:6px 8px}
 [data-lite] #screen{padding-bottom:3rem}[data-lite] .tile svg{-webkit-animation:none;animation:none}
 [data-lite=mac] .app:not(.compact) #foot{display:block!important}[data-lite=mac] #showtype{display:none}[data-lite=mac] .app:not(.compact) #screen{padding-bottom:9rem}
 [data-web] #t-msg{display:none!important}
+.phrase{padding:8px}.phrase button{display:block;width:100%;padding:12px;border:0;border-radius:14px;background:#fff;color:#0b2554;font:inherit;font-size:1.5rem;font-weight:700;text-align:left}.phrase button+button{margin-top:8px;background:#0b2554;color:#fff}
