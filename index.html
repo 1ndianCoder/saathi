@@ -1,0 +1,46 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>साथी</title><link rel="apple-touch-icon" href="icon.png"><link rel="stylesheet" href="style.css"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b2554"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="साथी"></head>
+<body data-page="talk" class="app">
+<header><button id="home" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500L12 4l9 7.500M5.500 10v10h13V10"/></svg> घर</button><div id="clock"></div>
+<button id="bigger" type="button" aria-label="अक्षर बड़े करें">अ+</button><button id="mute" type="button" aria-label="आवाज़"></button></header>
+<div id="screen">
+<section id="s-home"><h1 id="hello">नमस्ते</h1><p class="who">मैं कंप्यूटर हूँ, रयान नहीं</p>
+<div class="tiles">
+<button class="tile" id="t-weather" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1M1.5 8h1M3.4 3.4l.7.7M12.6 3.4l-.7.7"/><path d="M9 20h8.5a3.5 3.5 0 0 0 .4-7A5.5 5.5 0 0 0 7.6 14 3 3 0 0 0 9 20z"/></svg>मौसम</button>
+<button class="tile" id="t-games" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01" stroke-width="2.6"/></svg>खेल</button>
+<button class="tile" id="t-story" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.500 2-1.500 5-2 9-1.500V5c-4-.5-7 0-9 1.500zM12 6.500v13"/></svg>कहानी</button>
+<button class="tile" id="t-time" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/></svg>समय</button>
+<button class="tile" id="t-joke" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 13.500a4 4 0 0 0 8 0zM8.500 9h.01M15.500 9h.01"/></svg> चुटकुला</button>
+<button class="tile" id="t-tr" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-3.500-3.500M20 16H6l3.500 3.500"/></svg> अनुवाद</button>
+</div>
+<button id="t-msg" class="wide go" type="button" hidden>रयान का संदेश</button>
+<button id="voicehelp" class="wide" type="button" hidden>Hindi voice is missing · tap to install</button></section>
+<section id="s-msg" hidden><h1>रयान का संदेश</h1><p id="nomsg">अभी कोई संदेश नहीं है</p><div id="msgs"></div><button id="rec" type="button">Ryan: record a message</button></section>
+<section id="s-translate" hidden><h1>अनुवाद · Translate</h1>
+<button class="wide go tr" id="tr-hi" type="button"><b>हिंदी → English</b><span>हिंदी में बोलिए · Speak Hindi</span></button>
+<button class="wide go tr" id="tr-en" type="button"><b>English → हिंदी</b><span>Speak English · अंग्रेज़ी में बोलिए</span></button>
+<p id="trmsg" aria-live="polite"></p>
+<div id="trout" hidden><p class="lang" id="trl1"></p><p id="trt1"></p><p class="lang" id="trl2"></p><p id="trt2"></p>
+<button id="trplay" class="wide" type="button">फिर से सुनिए · Listen again</button></div>
+<div id="phrases"></div><form id="trform"><input id="trtext" type="text" maxlength="1500" placeholder="यहाँ लिखिए · Type here"><button class="small" type="submit">अनुवाद · Translate</button></form></section>
+<section id="s-chat" hidden><div id="chat" aria-live="polite"></div>
+<button id="again" class="small" type="button" hidden>फिर से सुनाइए</button></section>
+<section id="s-weather" hidden><div id="wx"></div></section>
+<section id="s-games" hidden><h1>कौन सा खेल?</h1><div class="list">
+<button class="wide" id="g-pairs" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="8" height="14" rx="2"/><rect x="13" y="5" width="8" height="14" rx="2"/></svg>जोड़ी मिलाओ</button>
+<button class="wide" id="g-quiz" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.3-1 .8-1 1.700M12 16.500h.01"/></svg>सवाल-जवाब</button>
+<button class="wide" id="g-xo" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.500" cy="7.500" r="4"/><path d="M14 14l6 6M20 14l-6 6"/></svg>शून्य-काटा</button>
+<button class="wide" id="g-joke" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 13.5a4 4 0 0 0 8 0zM8.500 9h.01M15.500 9h.01"/></svg>चुटकुला</button></div></section>
+<section id="s-play" hidden><h1 id="gtitle"></h1><p id="gmsg"></p><div id="board"></div><p id="joke" hidden></p><button id="gjoke" class="wide" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 13.5a4 4 0 0 0 8 0zM8.500 9h.01M15.500 9h.01"/></svg>चुटकुला सुनिए</button><button id="gnew" class="wide go" type="button">फिर से खेलिए</button></section>
+</div>
+<footer id="foot"><p id="status">बटन दबाकर बोलिए</p>
+<button id="talk" type="button">बोलिए</button>
+<button id="showtype" type="button">लिखकर पूछिए</button>
+<form id="typeform" hidden><input id="text" type="text" maxlength="500" placeholder="सवाल यहाँ लिखिए"><button class="small" type="submit">पूछिए</button></form></footer>
+<div id="voice" hidden role="dialog" aria-label="बातचीत">
+<p id="vstate" aria-live="polite"></p>
+<p id="vwho" class="who">कंप्यूटर की आवाज़</p>
+<button id="orbbtn" type="button" aria-label="बोलिए"><canvas id="orb"></canvas></button>
+<div id="vtext"><p id="vq"></p><p id="va"></p><button id="vmore" type="button" hidden></button></div>
+<button id="vclose" type="button">बंद करें</button></div>
+<script src="jokes.js"></script><script src="web-native.js"></script><script src="lite.js"></script><script src="app.js"></script><script src="offline.js"></script></body></html>
