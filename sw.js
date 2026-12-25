@@ -1,5 +1,5 @@
 // Keeps a copy on the device so everything except weather works with no internet
-var FILES = ['./', 'index.html', 'style.css', 'app.js', 'lite.js', 'jokes.js', 'web-native.js', 'offline.js', 'manifest.json', 'icon.png', 'icon-192.png'];
+var FILES = ['./', 'index.html', 'style.css', 'app.js', 'lite.js', 'english.js', 'jokes.js', 'web-native.js', 'offline.js', 'manifest.json', 'icon.png', 'icon-192.png'];
 self.addEventListener('install', function (e) { self.skipWaiting(); e.waitUntil(caches.open('saathi').then(function (c) { return c.addAll(FILES); })); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', function (e) {

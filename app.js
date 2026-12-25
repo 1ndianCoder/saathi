@@ -5,7 +5,8 @@
   var page = document.body.getAttribute('data-page');
   var AC = window.AudioContext || window.webkitAudioContext;
   var ctx = null;
-  function say(t) { $('status').textContent = t; }
+  function T(t) { return window.LITE ? LITE.t(t) : t; } // English when the light version is switched to English
+  function say(t) { $('status').textContent = T(t); }
 
   function post(url, body, type, done) {
     if (window.LITE) { LITE.post(url, body, type, done); return; } // inside the phone app
@@ -142,8 +143,8 @@
   var VOICE = { idle: 'गोला दबाकर बोलिए', listening: 'मैं सुन रहा हूँ…', thinking: 'सोच रहा हूँ…', speaking: 'साथी बोल रहा है' };
   var LABEL = { idle: 'बोलिए', listening: 'सुन रहा हूँ', thinking: 'रुकिए', speaking: 'बंद करें' };
   var HINT = { idle: 'बटन दबाकर बोलिए', listening: 'अब अपना सवाल बोलिए', thinking: 'सोच रहा हूँ', speaking: 'आवाज़ रोकने के लिए दबाइए' };
-  function set(s, hint) { state = s; btn.className = s; btn.textContent = LABEL[s]; say(hint || HINT[s]); if (voiceOn) $('vstate').textContent = hint || (trFrom === 'en' ? VEN : trFrom ? VHI : VOICE)[s] || ''; }
-  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (tag === 'button') e.type = 'button'; return e; }
+  function set(s, hint) { state = s; btn.className = s; btn.textContent = T(LABEL[s]); say(hint || HINT[s]); if (voiceOn) $('vstate').textContent = hint || (trFrom === 'en' ? VEN : trFrom ? VHI : VOICE)[s] || ''; }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = T(text); if (tag === 'button') e.type = 'button'; return e; }
   function remember(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
 
   var muted = remember('mute') === '1';
@@ -157,7 +158,7 @@
   function tick() {
     var d = new Date(), h = d.getHours(), m = d.getMinutes();
     $('clock').textContent = (h % 12 || 12) + ':' + (m < 10 ? '0' : '') + m;
-    $('hello').textContent = h >= 4 && h < 12 ? 'सुप्रभात' : 'नमस्ते';
+    $('hello').textContent = T(h >= 4 && h < 12 ? 'सुप्रभात' : 'नमस्ते');
   }
   tick(); setInterval(tick, 10000);
 
@@ -165,6 +166,7 @@
     screen_ = name;
     ['home', 'chat', 'weather', 'games', 'play', 'translate', 'msg'].forEach(function (n) { $('s-' + n).hidden = n !== name; });
     $('home').hidden = name === 'home';
+    $('lang').hidden = !window.LITE || name !== 'home';
     $('foot').hidden = name === 'games' || name === 'play' || name === 'translate'; // nothing in the way of a game
     document.body.className = name === 'home' || name === 'chat' ? 'app' : 'app compact';
     window.scrollTo(0, 0);
@@ -199,7 +201,7 @@
     if (muted || state === 'listening' || state === 'thinking') return;
     if (state === 'speaking') hush();
     var mine = ++turn;
-    post('/say', JSON.stringify({ text: text }), 'application/json', function (st, d) {
+    post('/say', JSON.stringify({ text: T(text) }), 'application/json', function (st, d) {
       if (mine === turn && st === 200 && state === 'idle') play(d.audio);
     });
   }
@@ -440,7 +442,7 @@
     w.appendChild(box);
     var f = el('form'), i = el('input'), ok = el('button', 'small', 'ठीक है');
     f.style.marginTop = '20px';
-    i.type = 'text'; i.maxLength = 60; i.placeholder = 'दूसरा शहर लिखिए'; ok.type = 'submit';
+    i.type = 'text'; i.maxLength = 60; i.placeholder = T('दूसरा शहर लिखिए'); ok.type = 'submit';
     f.appendChild(i); f.appendChild(ok); w.appendChild(f);
     f.onsubmit = function (e) { e.preventDefault(); if (i.value) { wake(); weather(i.value, true); } };
   }
@@ -451,7 +453,7 @@
     w.appendChild(el('h1', '', 'मौसम देख रहा हूँ…'));
     post('/weather', JSON.stringify({ city: city || '' }), 'application/json', function (st, d) {
       if (st === 401) { location.reload(); return; }
-      if (st !== 200 || !d || d.need === 'retry') { w.firstChild.textContent = 'अभी मौसम नहीं मिल रहा। थोड़ी देर बाद देखिए।'; return; }
+      if (st !== 200 || !d || d.need === 'retry') { w.firstChild.textContent = T('अभी मौसम नहीं मिल रहा। थोड़ी देर बाद देखिए।'); return; }
       if (d.need) { chooseCity(city ? 'यह शहर नहीं मिला। फिर से चुनिए।' : ''); return; }
       if (keep) post('/city', JSON.stringify({ city: d.city }), 'application/json', function () {});
       drawWeather(d);
@@ -469,8 +471,8 @@
       now.textContent = '';
       now.appendChild(el('div', 'face', i ? face(x.code) : face(d.code, d.day)));
       now.appendChild(el('div', 'deg', (i ? x.high : d.now) + '°'));
-      now.appendChild(el('p', '', i ? x.name + ': ' + x.text : 'अभी ' + d.text));
-      now.appendChild(el('p', '', 'दिन ' + x.high + '°   रात ' + x.low + '°   बारिश ' + x.rain + '%'));
+      now.appendChild(el('p', '', i ? x.name + ': ' + x.text : T('अभी') + ' ' + d.text));
+      now.appendChild(el('p', '', T('दिन') + ' ' + x.high + '°   ' + T('रात') + ' ' + x.low + '°   ' + T('बारिश') + ' ' + x.rain + '%'));
       now.appendChild(el('p', '', x.advice));
       rows.forEach(function (r, k) { r.className = 'dayrow' + (k === i ? ' on' : ''); });
       if (speak) { wake(); window.scrollTo(0, 0); tell(i ? x.say : d.say); }
@@ -502,8 +504,8 @@
   // ----- games -----
   var restart = null, round = 0;
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-  function msg(t, quiet) { $('gmsg').textContent = t; if (!quiet) tell(t); }
-  function start(title, fn) { wake(); restart = fn; $('gtitle').textContent = title; go('play'); fresh(); }
+  function msg(t, quiet) { $('gmsg').textContent = T(t); if (!quiet) tell(t); }
+  function start(title, fn) { wake(); restart = fn; $('gtitle').textContent = T(title); go('play'); fresh(); }
   function noJoke() { $('joke').hidden = $('gjoke').hidden = true; }
   function offerJoke() { $('gjoke').hidden = false; } // a treat after each game
   function tellJoke() {
@@ -559,17 +561,17 @@
     function next() {
       if (id !== round) return;
       $('board').textContent = '';
-      if (n === qs.length) { $('gnew').hidden = false; offerJoke(); msg('खेल पूरा हुआ! ' + score + ' सही जवाब'); return; }
+      if (n === qs.length) { $('gnew').hidden = false; offerJoke(); msg(T('खेल पूरा हुआ!') + ' ' + score + ' ' + T('सही जवाब')); return; }
       var q = qs[n++], done = false, btns = [], opts = shuffle(q.slice(1));
-      $('gmsg').textContent = q[0];
-      tell(q[0] + ' ' + opts.join('। या ') + '?');
+      $('gmsg').textContent = T(q[0]);
+      tell(T(q[0]) + ' ' + opts.map(T).join(T('। या ')) + '?');
       opts.forEach(function (o) {
         var b = el('button', 'opt', o);
         b.onclick = function () {
           if (done) return;
           done = true; wake();
-          btns.forEach(function (x) { if (x.textContent === q[1]) x.className = 'opt right'; });
-          if (o === q[1]) { score++; msg('शाबाश! सही जवाब'); } else { b.className = 'opt wrong'; msg('सही जवाब है ' + q[1]); }
+          btns.forEach(function (x) { if (x.textContent === T(q[1])) x.className = 'opt right'; });
+          if (o === q[1]) { score++; msg('शाबाश! सही जवाब'); } else { b.className = 'opt wrong'; msg(T('सही जवाब है') + ' ' + T(q[1])); }
           var nx = el('button', 'wide go', n === qs.length ? 'पूरा हुआ' : 'अगला सवाल');
           nx.onclick = function () { wake(); next(); };
           $('board').appendChild(nx);
@@ -616,5 +618,5 @@
     })();
   }
   go('home');
-  if (window.LITE) liteReady({ go: go, play: play, hush: hush });
+  if (window.LITE) liteReady({ go: go, play: play, hush: hush, tick: tick });
 })();

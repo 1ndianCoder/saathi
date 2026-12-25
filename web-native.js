@@ -10,7 +10,7 @@
       cur = i;
       if (!s) { setTimeout(function () { nativeDone(i); }, 50); return; }
       s.cancel();
-      var parts = t.match(/[^।!?\n]+[।!?\n]*/g) || [t], n = 0; // short pieces: long ones get cut off in some browsers
+      var parts = t.match(/[^।.!?\n]+[।.!?\n]*/g) || [t], n = 0; // short pieces: long ones get cut off in some browsers
       (function next() {
         if (cur !== i) return;
         if (n >= parts.length) { nativeDone(i); return; }

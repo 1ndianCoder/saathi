@@ -23,9 +23,14 @@
   var CODES = { 0: 'आसमान साफ़', 1: 'आसमान लगभग साफ़', 2: 'थोड़े बादल', 3: 'बादल', 45: 'कोहरा', 48: 'कोहरा', 51: 'हल्की बूँदाबाँदी', 53: 'बूँदाबाँदी', 55: 'बूँदाबाँदी', 61: 'हल्की बारिश', 63: 'बारिश', 65: 'तेज़ बारिश', 71: 'बर्फ़बारी', 73: 'बर्फ़बारी', 75: 'बर्फ़बारी', 80: 'बौछारें', 81: 'बौछारें', 82: 'तेज़ बौछारें', 95: 'आँधी-तूफ़ान', 96: 'ओलों के साथ तूफ़ान', 99: 'ओलों के साथ तूफ़ान' };
   var DAYS = ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'];
   var MONTHS = ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'];
-  var joke = pile(window.JOKES), story = pile(STORIES);
-  function hi(t) { return { t: t, l: 'hi' }; }
-  function word(c) { return CODES[c] || 'मौसम सामान्य'; }
+  var E = window.ENGLISH, en = get('lang') === 'en';
+  function T(t) { return en && E.words.hasOwnProperty(t) ? E.words[t] : t; }
+  function pair(a, b) { return a.map(function (x, i) { return [x, b[i]]; }); } // the same joke or story in both languages
+  var nextJoke = pile(pair(window.JOKES, E.jokes)), nextStory = pile(pair(STORIES, E.stories));
+  function joke() { return nextJoke()[en ? 1 : 0]; }
+  function story() { return nextStory()[en ? 1 : 0]; }
+  function hi(t) { return { t: t, l: en ? 'en' : 'hi' }; } // speak in the chosen language
+  function word(c) { return en ? E.weather[c] || 'normal weather' : CODES[c] || 'मौसम सामान्य'; }
   function part(h) { return h >= 4 && h < 12 ? 'सुबह' : h >= 12 && h < 16 ? 'दोपहर' : h >= 16 && h < 20 ? 'शाम' : 'रात'; }
   function json(url, ok, bad) {
     var x = new XMLHttpRequest();
@@ -34,29 +39,35 @@
     x.onerror = x.ontimeout = bad;
     x.send();
   }
-  function advice(rain, low, high) { return rain >= 50 ? 'बाहर जाएँ तो छाता साथ रखिए।' : high >= 38 ? 'बहुत गर्मी है। धूप से बचिए और पानी पीते रहिए।' : low <= 12 ? 'ठंड है। गर्म कपड़े पहनिए।' : 'मौसम अच्छा है।'; }
+  function advice(rain, low, high) {
+    if (en) return rain >= 50 ? 'Take an umbrella if you go out.' : high >= 38 ? 'It is very hot. Stay out of the sun and keep drinking water.' : low <= 12 ? 'It is cold. Wear warm clothes.' : 'The weather is nice.';
+    return rain >= 50 ? 'बाहर जाएँ तो छाता साथ रखिए।' : high >= 38 ? 'बहुत गर्मी है। धूप से बचिए और पानी पीते रहिए।' : low <= 12 ? 'ठंड है। गर्म कपड़े पहनिए।' : 'मौसम अच्छा है।'; }
   function weather(city, reply) {
     function bad() { reply(200, { need: 'retry' }); }
-    json('https://geocoding-api.open-meteo.com/v1/search?count=10&countryCode=IN&language=hi&name=' + encodeURIComponent(city), function (g) {
+    json('https://geocoding-api.open-meteo.com/v1/search?count=10&countryCode=IN&language=' + (en ? 'en' : 'hi') + '&name=' + encodeURIComponent(city), function (g) {
       var r = (g.results || []).sort(function (a, b) { return (b.population || 0) - (a.population || 0); })[0];
       if (!r) { reply(200, { need: 'city' }); return; }
       json('https://api.open-meteo.com/v1/forecast?latitude=' + r.latitude + '&longitude=' + r.longitude + '&current=temperature_2m,weather_code,is_day&hourly=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&timezone=auto&forecast_days=7', function (f) {
         var c = f.current, d = f.daily, h = f.hourly, days, hours = [], i, n, start = 0;
         days = d.time.map(function (t, k) {
-          var p = t.split('-'), name = k === 0 ? 'आज' : k === 1 ? 'कल' : DAYS[new Date(+p[0], p[1] - 1, +p[2]).getDay()];
+          var p = t.split('-'), name = k === 0 ? (en ? 'Today' : 'आज') : k === 1 ? (en ? 'Tomorrow' : 'कल') : (en ? E.days : DAYS)[new Date(+p[0], p[1] - 1, +p[2]).getDay()];
           var hiT = Math.round(d.temperature_2m_max[k]), lo = Math.round(d.temperature_2m_min[k]), rain = d.precipitation_probability_max[k] || 0, a = advice(rain, lo, hiT), w = word(d.weather_code[k]);
-          return { name: name, high: hiT, low: lo, rain: rain, code: d.weather_code[k], text: w, advice: a, say: name + ' ' + w + '। सबसे ज़्यादा ' + hiT + ' और सबसे कम ' + lo + ' डिग्री। बारिश की संभावना ' + rain + ' प्रतिशत। ' + a };
+          return { name: name, high: hiT, low: lo, rain: rain, code: d.weather_code[k], text: w, advice: a, say: en ? name + ', ' + w + '. High of ' + hiT + ' and low of ' + lo + ' degrees. Chance of rain ' + rain + ' percent. ' + a : name + ' ' + w + '। सबसे ज़्यादा ' + hiT + ' और सबसे कम ' + lo + ' डिग्री। बारिश की संभावना ' + rain + ' प्रतिशत। ' + a };
         });
         for (i = 0; i < h.time.length; i++) if (h.time[i].slice(0, 13) >= c.time.slice(0, 13)) { start = i; break; }
-        for (i = start; i < start + 18 && i < h.time.length; i += 3) { n = +h.time[i].slice(11, 13); hours.push({ time: part(n) + ' ' + (n % 12 || 12) + ' बजे', temp: Math.round(h.temperature_2m[i]), code: h.weather_code[i], day: h.is_day[i] }); }
+        for (i = start; i < start + 18 && i < h.time.length; i += 3) { n = +h.time[i].slice(11, 13); hours.push({ time: en ? (n % 12 || 12) + (n < 12 ? ' AM' : ' PM') : part(n) + ' ' + (n % 12 || 12) + ' बजे', temp: Math.round(h.temperature_2m[i]), code: h.weather_code[i], day: h.is_day[i] }); }
         n = Math.round(c.temperature_2m);
-        reply(200, { place: r.name, city: city, now: n, code: c.weather_code, day: c.is_day, text: word(c.weather_code), days: days, hours: hours, say: r.name + ' में अभी ' + n + ' डिग्री है, ' + word(c.weather_code) + '। ' + days[0].say });
+        reply(200, { place: r.name, city: city, now: n, code: c.weather_code, day: c.is_day, text: word(c.weather_code), days: days, hours: hours, say: en ? 'In ' + r.name + ' it is ' + n + ' degrees now, ' + word(c.weather_code) + '. ' + days[0].say : r.name + ' में अभी ' + n + ' डिग्री है, ' + word(c.weather_code) + '। ' + days[0].say });
       }, bad);
     }, bad);
   }
-  function now() { var d = new Date(), h = d.getHours(); return 'आज ' + DAYS[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ' है। ' + part(h) + ' के ' + (h % 12 || 12) + ' बजकर ' + d.getMinutes() + ' मिनट हुए हैं।'; }
+  function now() {
+    var d = new Date(), h = d.getHours(), m = d.getMinutes();
+    if (en) return 'Today is ' + E.days[d.getDay()] + ', ' + d.getDate() + ' ' + E.months[d.getMonth()] + '. The time is ' + (h % 12 || 12) + ':' + (m < 10 ? '0' : '') + m + (h < 12 ? ' AM.' : ' PM.');
+    return 'आज ' + DAYS[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ' है। ' + part(h) + ' के ' + (h % 12 || 12) + ' बजकर ' + d.getMinutes() + ' मिनट हुए हैं।'; }
 
   window.LITE = {
+    t: T,
     post: function (url, body, type, reply) {
       var b = {}, t;
       try { b = JSON.parse(body); } catch (e) {}
@@ -75,11 +86,28 @@
   };
   // called by the app
   window.nativeDone = function (i) { if (i === String(id) && done) { var f = done; done = null; f(); } };
-  window.macFound = function () { root.setAttribute('data-lite', 'mac'); $('talk').textContent = 'कुछ भी पूछिए'; $('status').textContent = ''; };
+  window.macFound = function () { root.setAttribute('data-lite', 'mac'); $('talk').textContent = T('कुछ भी पूछिए'); $('status').textContent = ''; };
   window.noVoice = function () { $('voicehelp').hidden = false; };
 
   window.liteReady = function (api) { // api: go, play, hush, state from the main script
-    var box = $('phrases'), i;
+    var fixed = [], walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false), nd, lab = document.querySelectorAll('[aria-label]'), n;
+    while ((nd = walk.nextNode())) { n = nd.nodeValue.replace(/^\s+|\s+$/g, ''); if (E.words.hasOwnProperty(n) && nd.parentNode.id !== 'hello') fixed.push([nd, n]); }
+    var names = [].map.call(lab, function (x) { return [x, x.getAttribute('aria-label')]; });
+    function paint() {
+      root.lang = en ? 'en' : 'hi';
+      $('lang').textContent = en ? 'हिंदी' : 'English'; $('lang').lang = en ? 'hi' : 'en';
+      fixed.forEach(function (f) { f[0].nodeValue = T(f[1]); });
+      names.forEach(function (f) { f[0].setAttribute('aria-label', T(f[1])); });
+      if (root.getAttribute('data-lite') === 'mac') { $('talk').textContent = T('कुछ भी पूछिए'); $('status').textContent = ''; }
+      api.tick();
+    }
+    $('lang').onclick = function () { // swap every word and the voice
+      api.hush(); en = !en; put('lang', en ? 'en' : 'hi');
+      $('chat').textContent = ''; $('again').hidden = true; // old answers were in the other language
+      paint(); api.play(hi(en ? 'English' : 'हिंदी'));
+    };
+    paint();
+    var box = $('phrases');
     PHRASES.forEach(function (p) {
       var b = document.createElement('div'); b.className = 'phrase';
       [['hi', p[0]], ['en', p[1]]].forEach(function (x) { // each language is its own button
@@ -96,7 +124,7 @@
       m.textContent = '';
       $('nomsg').hidden = n.length > 0;
       n.forEach(function (f, k) {
-        var b = document.createElement('button'); b.type = 'button'; b.className = 'wide go'; b.textContent = '▶ संदेश ' + (k + 1);
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'wide go'; b.textContent = '▶ ' + T('संदेश') + ' ' + (k + 1);
         b.onclick = function () { api.hush(); api.play({ m: f }); };
         m.appendChild(b);
       });
